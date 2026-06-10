@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Day 3: OverTheWire Bandit 11-20</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--surface2:#16161f;
+--border:#1e1e2e;--accent:#ff2d55;--accent2:#30d158;--accent3:#ffd60a;
+--text:#e2e8f0;--muted:#64748b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);
+display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:1.5rem 1rem 4rem;}
+.topbar{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;
+margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.brand{font-family:'Poppins',sans-serif;font-size:.75rem;color:var(--accent);letter-spacing:.2em;font-weight:700;}
+.brand small{display:block;color:var(--muted);font-size:.65rem;margin-top:.3rem;letter-spacing:.05em;font-weight:400;}
+.stage{width:100%;max-width:960px;}
+.slide{display:none;background:var(--surface);border:1px solid var(--border);
+min-height:500px;padding:2.8rem 3.2rem;flex-direction:column;justify-content:center;
+position:relative;overflow:hidden;animation:sIn .3s ease forwards;}
+.slide.active{display:flex;}
+@keyframes sIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+.slide::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;
+background:linear-gradient(180deg,var(--accent),transparent 80%);}
+.slide::after{content:'';position:absolute;inset:0;
+background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);
+pointer-events:none;}
+.stag{font-family:'Inter',sans-serif;font-size:.65rem;color:var(--accent);
+letter-spacing:.2em;text-transform:uppercase;margin-bottom:.9rem;}
+.sh1{font-size:2.8rem;font-weight:800;line-height:1.05;color:#fff;margin-bottom:.9rem;font-family:'Poppins',sans-serif;}
+.sh1 .hl{color:var(--accent);}
+.sh2{font-size:1.85rem;font-weight:800;color:#fff;margin-bottom:1.2rem;font-family:'Poppins',sans-serif;}
+.sub{font-size:.95rem;color:var(--muted);line-height:1.7;max-width:560px;}
+.blist{list-style:none;display:flex;flex-direction:column;gap:.65rem;}
+.blist li{display:flex;gap:.8rem;font-size:.9rem;line-height:1.5;color:#cbd5e1;align-items:flex-start;}
+.blist li::before{content:'>';color:var(--accent);font-family:'Courier New',monospace;font-size:.8rem;margin-top:.1rem;flex-shrink:0;}
+.cmd{font-family:'Courier New',monospace;font-size:.76rem;color:#5eead4;
+background:#000;border:1px solid var(--border);border-left:3px solid var(--accent);
+padding:.75rem 1rem;line-height:1.8;overflow-x:auto;white-space:pre;margin:.5rem 0;}
+.infobox{background:rgba(255,45,85,.05);border:1px solid rgba(255,45,85,.15);padding:1rem 1.2rem;}
+.infobox .ilabel{font-family:'Inter',sans-serif;font-size:.62rem;color:var(--accent);letter-spacing:.1em;margin-bottom:.4rem;}
+.infobox p{font-size:.85rem;color:#cbd5e1;line-height:1.6;}
+.warnbox{background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.25);border-left:3px solid var(--accent3);padding:1rem 1.2rem;}
+.warnbox .wlabel{font-family:'Inter',sans-serif;font-size:.62rem;color:var(--accent3);letter-spacing:.1em;margin-bottom:.4rem;}
+.warnbox p{font-size:.85rem;color:#e2e8f0;line-height:1.6;}
+.okbox{background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.25);border-left:3px solid var(--accent2);padding:1rem 1.2rem;}
+.okbox .oklabel{font-family:'Inter',sans-serif;font-size:.62rem;color:var(--accent2);letter-spacing:.1em;margin-bottom:.4rem;}
+.okbox p{font-size:.85rem;color:#e2e8f0;line-height:1.6;}
+.level-card{background:rgba(255,45,85,.05);border:1px solid rgba(255,45,85,.22);
+border-left:4px solid var(--accent);padding:1.2rem 1.4rem;margin:.8rem 0;}
+.level-top{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap;}
+.level-num{font-family:'Courier New',monospace;font-size:1.8rem;font-weight:700;
+color:var(--accent);line-height:1;min-width:3rem;}
+.level-title{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;}
+.level-skill{font-family:'Inter',sans-serif;font-size:.62rem;color:var(--accent2);
+border:1px solid rgba(48,209,88,.3);padding:.25rem .6rem;letter-spacing:.08em;}
+.level-skill.hard{color:var(--accent3);border-color:rgba(255,214,10,.4);}
+.level-desc{font-size:.88rem;color:#cbd5e1;line-height:1.6;margin-bottom:.9rem;}
+.hint-row{background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.2);
+border-left:3px solid var(--accent3);padding:.8rem 1rem;margin-top:.6rem;}
+.hint-label{font-family:'Inter',sans-serif;font-size:.6rem;color:var(--accent3);
+letter-spacing:.12em;margin-bottom:.4rem;text-transform:uppercase;}
+.hint-cmd{display:inline-block;font-family:'Courier New',monospace;font-size:.74rem;
+color:var(--accent3);background:rgba(255,214,10,.08);padding:.15rem .4rem;margin:.1rem .2rem;}
+.steps ol{font-size:.85rem;color:#cbd5e1;line-height:1.6;margin-left:1.5rem;margin-top:.4rem;}
+.steps li{margin-bottom:.35rem;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.card{background:var(--surface2);border:1px solid var(--border);padding:1rem 1.2rem;}
+.ctag{font-family:'Inter',sans-serif;font-size:.62rem;color:var(--accent);letter-spacing:.1em;margin-bottom:.4rem;}
+.card p{font-size:.84rem;color:#94a3b8;line-height:1.55;}
+.nav{width:100%;max-width:960px;display:flex;align-items:center;
+justify-content:space-between;margin-top:1.5rem;gap:1rem;}
+.nbtn{background:none;border:1px solid var(--border);color:var(--text);
+font-family:'Inter',sans-serif;font-size:.72rem;padding:.55rem 1.2rem;
+cursor:pointer;letter-spacing:.08em;transition:all .2s;}
+.nbtn:hover{border-color:var(--accent);color:var(--accent);}
+.nbtn:disabled{opacity:.2;cursor:not-allowed;}
+.pbar{flex:1;height:2px;background:var(--border);}
+.pfill{height:100%;background:var(--accent);transition:width .3s;}
+.scnt{font-family:'Courier New',monospace;font-size:.62rem;color:var(--muted);min-width:55px;text-align:right;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">DAY 3<small>OverTheWire Bandit: Levels 11 to 20</small></div>
+</div>
+<div class="stage">
+
+<div class="slide active" id="s1">
+  <div class="stag">Welcome</div>
+  <h1 class="sh1">The Levels<br>Get <span class="hl">Real</span></h1>
+  <p class="sub">Yesterday you cleared levels 1 through 10 and learned to navigate, read, search, and decode. Today you push into levels 11 through 20, where Bandit introduces the tools real hackers use: ciphers, compression, SSH keys, network ports, encrypted connections, and special permissions. These are harder. That is the point.</p>
+</div>
+
+<div class="slide" id="s2">
+  <div class="stag">Recap</div>
+  <h2 class="sh2">What You Already Have</h2>
+  <ul class="blist">
+    <li><strong>ssh</strong> to connect, <strong>ls / cd / cat</strong> to navigate and read</li>
+    <li><strong>find, grep, file</strong> to locate and identify files</li>
+    <li><strong>sort, uniq, strings, base64</strong> to process and decode</li>
+    <li><strong>pipes and 2&gt;/dev/null</strong> to chain commands and hide errors</li>
+  </ul>
+  <div class="okbox" style="margin-top:1rem;">
+    <div class="oklabel">NEW TODAY</div>
+    <p>Decoding ciphers, unpacking compressed files, logging in with SSH keys, talking to network ports, encrypted connections with openssl, and setuid programs. Six new ideas, each tied to a level.</p>
+  </div>
+</div>
+
+<div class="slide" id="s3">
+  <div class="stag">Pick Up Where You Stopped</div>
+  <h2 class="sh2">Reconnect at Level 11</h2>
+  <p style="font-size:.88rem;color:var(--muted);margin-bottom:.6rem;">You should have the Level 11 password from yesterday. Log in to continue:</p>
+  <div class="cmd">ssh bandit11@bandit.labs.overthewire.org -p 2220</div>
+  <div class="warnbox" style="margin-top:.8rem;">
+    <div class="wlabel">DID NOT FINISH DAY 2?</div>
+    <p>If you do not have the Level 11 password, go back and finish levels 1 through 10 first. Each level needs the one before it. There are no shortcuts, and that is by design.</p>
+  </div>
+  <div class="infobox" style="margin-top:.8rem;">
+    <div class="ilabel">SAME HABIT AS YESTERDAY</div>
+    <p>Keep your password notes open. Paste every new password the moment you find it.</p>
+  </div>
+</div>
+
+<div class="slide" id="s4">
+  <div class="stag">Level 11</div>
+  <h2 class="sh2">Challenge 11: The Rotated Message</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">11</div>
+      <div>
+        <div class="level-title">Decode a ROT13 cipher</div>
+        <span class="level-skill">SKILL: ciphers with tr</span>
+      </div>
+    </div>
+    <div class="level-desc">The password is in data.txt, but every letter has been rotated 13 positions through the alphabet (A becomes N, B becomes O, and so on). This is the classic ROT13 cipher. You need to rotate every letter back.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">The <span class="hint-cmd">tr</span> command translates one set of characters into another. Pipe the file into it and map both alphabets: <span class="hint-cmd">cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s5">
+  <div class="stag">New Idea</div>
+  <h2 class="sh2">Compressed Files</h2>
+  <p style="font-size:.9rem;color:#cbd5e1;line-height:1.7;margin-bottom:.8rem;">Files are often compressed to save space, the same idea as a zip file. Linux has several compression formats, each with its own tool to unpack it.</p>
+  <div class="two-col">
+    <div class="card"><div class="ctag">IDENTIFY FIRST</div><p>The file command tells you which kind of compressed file you have: gzip, bzip2, or tar.</p></div>
+    <div class="card"><div class="ctag">THEN UNPACK</div><p>gzip uses gunzip. bzip2 uses bzip2 -d. tar archives use tar xf. Match the tool to the type.</p></div>
+  </div>
+  <div class="infobox" style="margin-top:1rem;">
+    <div class="ilabel">THE NEXT LEVEL STACKS THEM</div>
+    <p>Level 12 wraps a file in many layers of compression. You will identify and unpack one layer at a time, over and over, until you reach the password. This is the hardest level of the day.</p>
+  </div>
+</div>
+
+<div class="slide" id="s6">
+  <div class="stag">Level 12</div>
+  <h2 class="sh2">Challenge 12: The Compression Onion</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">12</div>
+      <div>
+        <div class="level-title">Repeatedly compressed hexdump</div>
+        <span class="level-skill hard">SKILL: the big one</span>
+      </div>
+    </div>
+    <div class="level-desc">data.txt is a hexdump (text representation of raw bytes) of a file that was compressed over and over in different formats. You must reverse the hexdump, then peel off each compression layer one at a time. Take it slow.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.83rem;color:#e2e8f0;">Make a workspace: <span class="hint-cmd">mkdir /tmp/mywork</span> then <span class="hint-cmd">cp data.txt /tmp/mywork</span> and <span class="hint-cmd">cd /tmp/mywork</span>. Reverse the hexdump with <span class="hint-cmd">xxd -r data.txt &gt; current</span>. Then loop: run <span class="hint-cmd">file current</span> to see the type, rename with the right extension, and unpack with <span class="hint-cmd">gunzip</span>, <span class="hint-cmd">bzip2 -d</span>, or <span class="hint-cmd">tar xf</span>. Repeat until file says ASCII text, then cat it.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s7">
+  <div class="stag">New Idea</div>
+  <h2 class="sh2">SSH Keys</h2>
+  <p style="font-size:.9rem;color:#cbd5e1;line-height:1.7;margin-bottom:.8rem;">So far you logged in with passwords. The other way is an SSH key: a secret file that proves who you are. Servers prefer keys because they are far harder to guess than passwords.</p>
+  <div class="cmd">ssh -i keyfile username@host -p port</div>
+  <div class="infobox">
+    <div class="ilabel">THE -i FLAG</div>
+    <p>-i means "use this identity file (key) to log in" instead of typing a password. Level 13 gives you a private key file and asks you to use it to become the next user.</p>
+  </div>
+</div>
+
+<div class="slide" id="s8">
+  <div class="stag">Level 13</div>
+  <h2 class="sh2">Challenge 13: Login With a Key</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">13</div>
+      <div>
+        <div class="level-title">Use an SSH private key</div>
+        <span class="level-skill">SKILL: key-based login</span>
+      </div>
+    </div>
+    <div class="level-desc">There is no password here. Instead you get a file called sshkey.private, an SSH key for the next user. The real password lives in a system file only that user can read.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">Log in as the next user with the key: <span class="hint-cmd">ssh -i sshkey.private bandit14@localhost -p 2220</span>. Once in, read the password file: <span class="hint-cmd">cat /etc/bandit_pass/bandit14</span>. Note: localhost means the same server you are already on.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s9">
+  <div class="stag">New Idea</div>
+  <h2 class="sh2">Ports and Netcat</h2>
+  <p style="font-size:.9rem;color:#cbd5e1;line-height:1.7;margin-bottom:.8rem;">A server can run many services at once, each behind a numbered door called a port. To talk to a service, you connect to its port. The tool for this is netcat, written nc.</p>
+  <div class="cmd">nc localhost 30000</div>
+  <div class="infobox">
+    <div class="ilabel">WHAT NC DOES</div>
+    <p>It opens a raw connection to a port. Whatever you type gets sent to whatever is listening there. Level 14 asks you to send a password to a specific port and read the reply.</p>
+  </div>
+</div>
+
+<div class="slide" id="s10">
+  <div class="stag">Level 14</div>
+  <h2 class="sh2">Challenge 14: Knock on a Port</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">14</div>
+      <div>
+        <div class="level-title">Submit a password to a port</div>
+        <span class="level-skill">SKILL: netcat</span>
+      </div>
+    </div>
+    <div class="level-desc">To get the next password, you submit the CURRENT level's password to port 30000 on localhost. The current password is the one you are logged in with, also readable at /etc/bandit_pass/bandit14.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">First get your current password: <span class="hint-cmd">cat /etc/bandit_pass/bandit14</span>. Then connect: <span class="hint-cmd">nc localhost 30000</span>. Paste the password, press Enter, and the next password comes back.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s11">
+  <div class="stag">New Idea</div>
+  <h2 class="sh2">Encrypted Connections</h2>
+  <p style="font-size:.9rem;color:#cbd5e1;line-height:1.7;margin-bottom:.8rem;">Plain netcat sends everything as readable text. Real services protect data with SSL/TLS encryption, the same lock icon you see in your browser. To talk to an encrypted port, netcat is not enough. You use openssl.</p>
+  <div class="cmd">openssl s_client -connect localhost:30001</div>
+  <div class="infobox">
+    <div class="ilabel">openssl s_client</div>
+    <p>This opens an encrypted connection to a port, the secure version of nc. Once connected, you submit your password the same way. Level 15 needs this.</p>
+  </div>
+</div>
+
+<div class="slide" id="s12">
+  <div class="stag">Level 15</div>
+  <h2 class="sh2">Challenge 15: The Secure Port</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">15</div>
+      <div>
+        <div class="level-title">Submit a password over SSL</div>
+        <span class="level-skill">SKILL: openssl s_client</span>
+      </div>
+    </div>
+    <div class="level-desc">Same idea as Level 14, but port 30001 expects an encrypted SSL connection. Plain netcat will not work here. You need openssl.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">Get your current password from <span class="hint-cmd">/etc/bandit_pass/bandit15</span>. Connect securely with <span class="hint-cmd">openssl s_client -connect localhost:30001</span>. Paste the password and press Enter. If it warns about the connection closing, add <span class="hint-cmd">-quiet</span> after s_client.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s13">
+  <div class="stag">Level 16</div>
+  <h2 class="sh2">Challenge 16: Find the Right Door</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">16</div>
+      <div>
+        <div class="level-title">Scan ports, find the SSL one</div>
+        <span class="level-skill hard">SKILL: port scanning</span>
+      </div>
+    </div>
+    <div class="level-desc">Submit your password to a port somewhere between 31000 and 32000. But you do not know which one. First find which ports have a server listening, then which of those speak SSL. The right one gives you an SSH private key for the next level.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.83rem;color:#e2e8f0;">Scan the range with <span class="hint-cmd">nmap -p 31000-32000 localhost</span> to find open ports. Try each open port with <span class="hint-cmd">openssl s_client -connect localhost:PORT</span> and submit your password. The correct one returns a private key. Save it to a file in <span class="hint-cmd">/tmp</span>, then use <span class="hint-cmd">ssh -i</span> to log in as bandit17.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s14">
+  <div class="stag">Level 17</div>
+  <h2 class="sh2">Challenge 17: Spot the Difference</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">17</div>
+      <div>
+        <div class="level-title">Find the changed line between two files</div>
+        <span class="level-skill">SKILL: diff</span>
+      </div>
+    </div>
+    <div class="level-desc">There are two files: passwords.old and passwords.new. The next password is the one line that is different in passwords.new. Comparing thousands of lines by eye is impossible.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">The <span class="hint-cmd">diff</span> command shows what changed between two files: <span class="hint-cmd">diff passwords.old passwords.new</span>. The line marked with a &gt; is the one that is new. That is your password.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s15">
+  <div class="stag">Level 18</div>
+  <h2 class="sh2">Challenge 18: Locked Out</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">18</div>
+      <div>
+        <div class="level-title">Read a file despite being logged out</div>
+        <span class="level-skill">SKILL: run a command over ssh</span>
+      </div>
+    </div>
+    <div class="level-desc">The password is in a file called readme. The catch: someone edited the account so it logs you out the instant you connect normally. You never get a usable prompt.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">You can tell ssh to run a single command and return the output without giving you an interactive shell. Just put the command at the end: <span class="hint-cmd">ssh bandit18@bandit.labs.overthewire.org -p 2220 cat readme</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s16">
+  <div class="stag">New Idea</div>
+  <h2 class="sh2">Setuid Programs</h2>
+  <p style="font-size:.9rem;color:#cbd5e1;line-height:1.7;margin-bottom:.8rem;">Some programs are allowed to run with the powers of a different user, even when you launch them. This is called setuid. It is a normal Linux feature, but it is also a classic way attackers escalate their access.</p>
+  <div class="infobox">
+    <div class="ilabel">WHY IT MATTERS</div>
+    <p>If a setuid program runs as bandit20 and lets you tell it what to do, you can use it to read bandit20's files even though you are only bandit19. Levels 19 and 20 are about exactly this. In the real world, misconfigured setuid programs are a major security risk.</p>
+  </div>
+</div>
+
+<div class="slide" id="s17">
+  <div class="stag">Level 19</div>
+  <h2 class="sh2">Challenge 19: Borrowed Powers</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">19</div>
+      <div>
+        <div class="level-title">Use a setuid binary</div>
+        <span class="level-skill">SKILL: setuid execution</span>
+      </div>
+    </div>
+    <div class="level-desc">There is a program in your home folder that runs as the next user, bandit20. It will run any command you give it, but with bandit20's permissions. Use it to read bandit20's password.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">Run it with no arguments first to see how it works: <span class="hint-cmd">./bandit20-do</span>. Then have it read the password file for you: <span class="hint-cmd">./bandit20-do cat /etc/bandit_pass/bandit20</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s18">
+  <div class="stag">Level 20</div>
+  <h2 class="sh2">Challenge 20: Two Terminals</h2>
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-num">20</div>
+      <div>
+        <div class="level-title">Setuid program meets netcat</div>
+        <span class="level-skill hard">SKILL: combine it all</span>
+      </div>
+    </div>
+    <div class="level-desc">There is a setuid program called suconnect. It connects to a port you choose, reads a line, and if that line matches the current password, it sends you the next password. You must run a listener serving the password on one terminal, then run suconnect on another.</div>
+    <div class="hint-row">
+      <div class="hint-label">Command Hints</div>
+      <p style="font-size:.83rem;color:#e2e8f0;">Open a second SSH session to bandit20. In terminal one, listen on a port and serve your password: <span class="hint-cmd">echo PASSWORD | nc -lvp 12345</span>. In terminal two, run <span class="hint-cmd">./suconnect 12345</span>. The program reads your password, confirms it, and sends the next one back to terminal one.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s19">
+  <div class="stag">Commands You Learned</div>
+  <h2 class="sh2">Your New Toolkit</h2>
+  <ul class="blist">
+    <li><strong>tr</strong> - translate characters, used to decode ciphers</li>
+    <li><strong>xxd -r</strong> - reverse a hexdump back into a file</li>
+    <li><strong>gunzip, bzip2 -d, tar xf</strong> - unpack compressed files</li>
+    <li><strong>ssh -i keyfile</strong> - log in with an SSH key</li>
+    <li><strong>nc</strong> - connect to a network port</li>
+    <li><strong>openssl s_client</strong> - connect to an encrypted port</li>
+    <li><strong>nmap</strong> - scan for open ports</li>
+    <li><strong>diff</strong> - compare two files</li>
+    <li><strong>setuid programs</strong> - run with another user's permissions</li>
+  </ul>
+</div>
+
+<div class="slide" id="s20">
+  <div class="stag">Persistence</div>
+  <h2 class="sh2">These Are Hard. That Is Normal.</h2>
+  <div class="warnbox">
+    <div class="wlabel">WHEN YOU HIT A WALL</div>
+    <p>Levels 12, 16, and 20 stop almost everyone the first time. That struggle is the real training. Read the challenge again, try the hint commands, read the errors, adjust. Breaking through a level you were stuck on is the best feeling in hacking, and it is how the skill actually sticks.</p>
+  </div>
+  <div class="infobox" style="margin-top:1rem;">
+    <div class="ilabel">LAST RESORT</div>
+    <p>After genuine effort, the Bandit site at overthewire.org/wargames/bandit has full walkthroughs. Use them only when truly stuck, and read the explanation, not just the answer.</p>
+  </div>
+</div>
+
+<div class="slide" id="s21">
+  <div class="stag">Homework</div>
+  <h2 class="sh2">Push As Far As You Can</h2>
+  <div class="level-card" style="margin-top:0;">
+    <div class="level-top"><div class="level-num" style="font-size:1rem;min-width:auto;">DUE: NEXT CLASS</div></div>
+    <div class="level-desc">Get as far through levels 11 to 20 as you can. For each level you clear, write one sentence naming the command or trick that solved it. If you finish all of them, you have built serious command-line skill. Bring your notes and your highest level.</div>
+    <div class="hint-row">
+      <div class="hint-label">Goal</div>
+      <p style="font-size:.84rem;color:#e2e8f0;">Even reaching level 16 or 17 is a strong result for these levels. Day 4 moves to a new platform, so today is your window to push deep into Bandit.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s22">
+  <div class="stag">Safety</div>
+  <h2 class="sh2">Authorized Practice Only</h2>
+  <div class="warnbox">
+    <div class="wlabel">BANDIT IS SANCTIONED</div>
+    <p>Port scanning, key cracking, and setuid tricks are powerful and, used on systems you do not own, illegal. OverTheWire Bandit exists specifically so you can practice them legally. Never point nmap, openssl, or any of today's techniques at a server, network, or account without explicit written permission. Authorized practice is education. Unauthorized access is a crime.</p>
+  </div>
+</div>
+
+<div class="slide" id="s23">
+  <div class="stag">Preview</div>
+  <h2 class="sh2">What Comes Next</h2>
+  <ul class="blist">
+    <li>Day 4: CyLab Security Academy CTF. A new platform with capture-the-flag challenges across five categories: general skills, cryptography, forensics, web, and reverse engineering</li>
+    <li>Day 5: The Network Heist. Hunt five hidden flags on the instructor's live device using everything from the week</li>
+  </ul>
+  <div class="okbox" style="margin-top:1rem;">
+    <div class="oklabel">YOU ARE A REAL TERMINAL USER NOW</div>
+    <p>Ciphers, compression, keys, ports, encryption, and permissions. Two days ago you had never opened a terminal. Now you wield the same tools security professionals use every day.</p>
+  </div>
+</div>
+
+</div>
+<div class="nav">
+  <button class="nbtn" id="prev-btn" onclick="changeSlide(-1)" disabled>PREV</button>
+  <div class="pbar"><div class="pfill" id="progress"></div></div>
+  <div class="scnt" id="counter">1 / 23</div>
+  <button class="nbtn" id="next-btn" onclick="changeSlide(1)">NEXT</button>
+</div>
+<script>
+let cur=1;const tot=23;
+function changeSlide(d){
+  document.getElementById('s'+cur).classList.remove('active');
+  cur=Math.min(Math.max(cur+d,1),tot);
+  document.getElementById('s'+cur).classList.add('active');
+  document.getElementById('prev-btn').disabled=cur===1;
+  document.getElementById('next-btn').disabled=cur===tot;
+  document.getElementById('counter').textContent=cur+' / '+tot;
+  document.getElementById('progress').style.width=((cur/tot)*100)+'%';
+  window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')changeSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')changeSlide(-1);
+});
+document.getElementById('progress').style.width=((1/tot)*100)+'%';
+</script>
+</body>
+</html>
